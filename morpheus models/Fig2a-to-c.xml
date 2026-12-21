@@ -1,0 +1,177 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<MorpheusModel version="4">
+    <Description>
+        <Title>v_vs_tau_2d_normal_uniform_growth</Title>
+        <Details></Details>
+    </Description>
+    <Global>
+        <Variable symbol="c" value="0.0"/>
+        <Variable symbol="sweeper" value="1"/>
+    </Global>
+    <Space>
+        <Lattice class="square">
+            <Size symbol="size" value="1000, 1000, 0"/>
+            <Neighborhood>
+                <Order>1</Order>
+            </Neighborhood>
+        </Lattice>
+        <SpaceSymbol symbol="space"/>
+    </Space>
+    <Time>
+        <StartTime value="0"/>
+        <StopTime symbol="stoptime" value="6e4"/>
+        <TimeSymbol symbol="time"/>
+    </Time>
+    <CellTypes>
+        <CellType name="cells" class="biological">
+            <Property symbol="p" name="proliferation rate" value="5e-5"/>
+            <Property symbol="d" name="divisions" value="0"/>
+            <Property symbol="c" name="color" value="0"/>
+            <Property symbol="cycle_length" value="15000"/>
+            <Property symbol="cycle_position" value="rand_uni(0,1)*cycle_length"/>
+            <Property symbol="param" value="1"/>
+            <VolumeConstraint target="500" strength="1"/>
+            <SurfaceConstraint target="2*sqrt(3.14*500)" strength="1" mode="surface"/>
+            <System time-step="1.0" solver="Euler [fixed, O(1)]">
+                <Rule symbol-ref="c">
+                    <Expression>if( c > 0, c-1, 0)</Expression>
+                </Rule>
+                <Rule symbol-ref="cycle_position">
+                    <Expression>cycle_position+1</Expression>
+                </Rule>
+                <!--    <Disabled>
+        <Rule symbol-ref="cycle_length">
+            <Expression>15000*500/(500+sqrt((cell.center.x-500)^2+(cell.center.y-500)^2))</Expression>
+        </Rule>
+    </Disabled>
+-->
+            </System>
+            <CellDivision division-plane="random">
+                <Condition>cycle_position > cycle_length
+</Condition>
+                <Triggers>
+                    <Rule symbol-ref="d">
+                        <Expression>d+1</Expression>
+                    </Rule>
+                    <Rule symbol-ref="c" name="color after division">
+                        <Expression>1000</Expression>
+                    </Rule>
+                    <Rule symbol-ref="cycle_position">
+                        <Expression>0.0</Expression>
+                    </Rule>
+                </Triggers>
+            </CellDivision>
+        </CellType>
+    </CellTypes>
+    <CPM>
+        <Interaction default="0">
+            <Contact type2="cells" type1="cells" value="50-100*time/60000"/>
+        </Interaction>
+        <MonteCarloSampler stepper="edgelist">
+            <MCSDuration value="1.0"/>
+            <Neighborhood>
+                <Order>1</Order>
+            </Neighborhood>
+            <MetropolisKinetics yield="0.1" temperature="3"/>
+        </MonteCarloSampler>
+        <ShapeSurface scaling="norm">
+            <Neighborhood>
+                <Order>3</Order>
+            </Neighborhood>
+        </ShapeSurface>
+    </CPM>
+    <CellPopulations>
+        <Population type="cells" size="1">
+            <InitCircle mode="regular" number-of-cells="40">
+                <Dimensions center="500, 500, 0" radius="70"/>
+            </InitCircle>
+        </Population>
+    </CellPopulations>
+    <Analysis>
+        <Gnuplotter time-step="1e4" decorate="false">
+            <Terminal name="png"/>
+            <Plot>
+                <Cells value="cycle_length">
+                    <ColorMap>
+                        <Color color="green" value="20000"/>
+                        <Color color="red" value="15000"/>
+                        <Color color="blue" value="30000"/>
+                    </ColorMap>
+                </Cells>
+                <!--    <Disabled>
+        <CellLabels fontsize="8" value="d"/>
+    </Disabled>
+-->
+            </Plot>
+        </Gnuplotter>
+        <Logger time-step="100">
+            <Input>
+                <Symbol symbol-ref="cell.id"/>
+                <Symbol symbol-ref="cell.center.x"/>
+                <Symbol symbol-ref="cell.center.y"/>
+                <Symbol symbol-ref="cycle_position"/>
+                <Symbol symbol-ref="cycle_length"/>
+                <Symbol symbol-ref="cell.surface"/>
+                <Symbol symbol-ref="cell.volume"/>
+                <Symbol symbol-ref="celltype.cells.size"/>
+            </Input>
+            <Output>
+                <TextOutput/>
+            </Output>
+            <!--    <Disabled>
+        <Plots>
+            <Plot time-step="10000" log-commands="true">
+                <Style grid="true" style="linespoints" point-size="0.5"/>
+                <Terminal terminal="png"/>
+                <X-axis minimum="0" maximum="stoptime">
+                    <Symbol symbol-ref="time"/>
+                </X-axis>
+                <Y-axis minimum="0" maximum="100">
+                    <Symbol symbol-ref="celltype.cells.size"/>
+                </Y-axis>
+            </Plot>
+        </Plots>
+    </Disabled>
+-->
+        </Logger>
+        <ModelGraph include-tags="#untagged" reduced="false" format="dot"/>
+        <!--    <Disabled>
+        <Gnuplotter time-step="2e4" decorate="false">
+            <Terminal name="png"/>
+            <Plot>
+                <Cells max="15000" min="0.0" value="cycle_length">
+                    <ColorMap>
+                        <Color color="green" value="12500"/>
+                        <Color color="blue" value="10000"/>
+                        <Color color="yellow" value="15000"/>
+                        <Color color="yellow" value="0"/>
+                    </ColorMap>
+                </Cells>
+            </Plot>
+        </Gnuplotter>
+    </Disabled>
+-->
+        <!--    <Disabled>
+        <Gnuplotter time-step="2e4" decorate="false">
+            <Terminal name="png"/>
+            <Plot>
+                <Cells max="15000" min="0.0" value="cycle_length">
+                    <ColorMap>
+                        <Color color="white" value="0"/>
+                        <Color color="green" value="15000"/>
+                    </ColorMap>
+                </Cells>
+            </Plot>
+        </Gnuplotter>
+    </Disabled>
+-->
+        <Logger time-step="1000.0">
+            <Input force-node-granularity="true">
+                <Symbol symbol-ref="cell.id"/>
+            </Input>
+            <Output>
+                <TextOutput/>
+            </Output>
+        </Logger>
+    </Analysis>
+</MorpheusModel>
